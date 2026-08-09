@@ -1,0 +1,34 @@
+# ============================================================
+# Dockerfile.genomics — samtools + picard + faSplit
+# ============================================================
+# Tools:
+#   - samtools 1.24 (indexing, faidx)
+#   - picard 3.4.0 (CreateSequenceDictionary)
+#   - ucsc-faSplit 482 (split FASTA by chromosome)
+#
+# Build:
+#   docker build -t <your-dockerhub-username>/pmbio-genomics:1.0 -f docker/Dockerfile.genomics .
+#
+# Push:
+#   docker push <your-dockerhub-username>/pmbio-genomics:1.0
+# ============================================================
+
+FROM mambaorg/micromamba:1.5-jammy
+
+LABEL maintainer="your-email@example.com"
+LABEL description="Genomics tools for reference genome indexing and splitting"
+LABEL version="1.0"
+
+# Install tools via conda/mamba (fast, reproducible)
+RUN micromamba install -y -n base -c bioconda -c conda-forge \
+        samtools=1.24 \
+        picard=3.4.0 \
+        ucsc-fasplit=482 \
+    && micromamba clean --all --yes
+
+# Ensure conda env is activated
+ENV PATH="/opt/conda/bin:${PATH}"
+
+WORKDIR /data
+
+CMD ["/bin/bash"]

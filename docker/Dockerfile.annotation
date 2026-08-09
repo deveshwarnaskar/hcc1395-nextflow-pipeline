@@ -1,0 +1,63 @@
+# ============================================================
+# Dockerfile.annotation — GATK annotation & exome tools
+# ============================================================
+# Tools:
+#   - google-cloud-sdk (gsutil for downloading GATK resources)
+#   - bcftools 1.24 (bgzip for VCF compression)
+#   - ucsc-liftover 482 (coordinate conversion hg19->hg38)
+#   - bedtools 2.31 (BED sort/merge)
+#   - picard 3.4.0 (BedToIntervalList)
+#   - wget, unzip (general utilities)
+#
+# Build:
+#   docker build -t <your-dockerhub-username>/pmbio-annotation:1.0 -f docker/Dockerfile.annotation .
+#
+# Push:
+#   docker push <your-dockerhub-username>/pmbio-annotation:1.0
+#
+# Pull (after push):
+#   docker pull <your-dockerhub-username>/pmbio-annotation:1.0
+#
+# Local use (without pushing):
+#   docker build -t pmbio-annotation:1.0 -f docker/Dockerfile.annotation .
+#   Then use container = 'pmbio-annotation:1.0' in your Nextflow config
+# ============================================================
+
+FROM mambaorg/micromamba:1.5-jammy
+
+LABEL maintainer="your-email@example.com"
+LABEL description="GATK annotation resources, exome liftover, and interval list tools"
+LABEL version="1.0"
+
+# Install bioinformatics tools via conda/mamba
+RUN micromamba install -y -n base -c bioconda -c conda-forge \
+        bcftools=1.24 \
+        bedtools=2.31.0 \
+        picard=3.4.0 \
+        ucsc-liftover=482 \
+    && micromamba clean --all --yes
+
+# Install Google Cloud SDK (for gsutil)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        apt-transport-https \
+        ca-certificates \
+        curl \
+        gnupg \
+        wget \
+        unzip \
+    && echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
+        | tee -a /etc/apt/sources.list.d/google-cloud-sdk.list \
+    && curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+        | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg \
+    && apt-get update && \
+        apt-get install -y --no-install-recommends google-cloud-sdk \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Ensure conda env is activated
+ENV PATH="/opt/conda/bin:${PATH}"
+
+WORKDIR /data
+
+CMD ["/bin/bash"]

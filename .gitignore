@@ -1,0 +1,41 @@
+# ============================================================
+# Nextflow pipeline .gitignore
+# ============================================================
+
+# Nextflow runtime
+.nextflow/
+.nextflow.log
+.nextflow.log.*
+
+# Nextflow work directory (large intermediate files)
+work/
+work/*/
+
+# Pipeline results (generated outputs)
+results/
+
+# Input data (patient data, references — keep out of git)
+inputs/
+
+# Conda environments
+.conda/
+conda/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log

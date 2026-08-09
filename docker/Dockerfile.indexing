@@ -1,0 +1,45 @@
+# ============================================================
+# Dockerfile.indexing — alignment & quantification index tools
+# ============================================================
+# Tools:
+#   - bwa 0.7.18 (DNA alignment index)
+#   - hisat2 2.2.1 (splice-aware alignment index)
+#   - kallisto 0.51.1 (transcript pseudoalignment index)
+#   - gatk4 4.6.1.0 (VCF indexing)
+#   - wget (general utility)
+#
+# Build:
+#   docker build -t <your-dockerhub-username>/pmbio-indexing:1.0 -f docker/Dockerfile.indexing .
+#
+# Push:
+#   docker push <your-dockerhub-username>/pmbio-indexing:1.0
+#
+# Pull (after push):
+#   docker pull <your-dockerhub-username>/pmbio-indexing:1.0
+#
+# Local use (without pushing):
+#   docker build -t pmbio-indexing:1.0 -f docker/Dockerfile.indexing .
+#   Then use container = 'pmbio-indexing:1.0' in your Nextflow config
+# ============================================================
+
+FROM mambaorg/micromamba:1.5-jammy
+
+LABEL maintainer="your-email@example.com"
+LABEL description="BWA, HISAT2, Kallisto, and GATK4 for genome/transcriptome indexing"
+LABEL version="1.0"
+
+# Install bioinformatics tools via conda/mamba
+RUN micromamba install -y -n base -c bioconda -c conda-forge \
+        bwa=0.7.18 \
+        hisat2=2.2.1 \
+        kallisto=0.51.1 \
+        gatk4=4.6.1.0 \
+        wget \
+    && micromamba clean --all --yes
+
+# Ensure conda env is activated
+ENV PATH="/opt/conda/bin:${PATH}"
+
+WORKDIR /data
+
+CMD ["/bin/bash"]

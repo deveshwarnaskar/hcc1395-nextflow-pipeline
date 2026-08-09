@@ -1,0 +1,34 @@
+# ============================================================
+# Dockerfile.utils — lightweight image for genome download
+# ============================================================
+# Tools: wget, tar, gzip (all from base Ubuntu)
+#
+# Build:
+#   docker build -t <your-dockerhub-username>/pmbio-utils:1.0 -f docker/Dockerfile.utils .
+#
+# Push:
+#   docker push <your-dockerhub-username>/pmbio-utils:1.0
+#
+# For full GRCh38 reference genome download (all chromosomes):
+#   wget -q ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hlas.fa
+#
+# For the pmbio workshop subset (chr6 + chr17 only):
+#   wget -q http://genomedata.org/pmbio-workshop/references/genome/chr6_and_chr17/ref_genome.tar
+# ============================================================
+
+FROM ubuntu:22.04
+
+LABEL maintainer="your-email@example.com"
+LABEL description="Lightweight utilities for downloading and extracting reference genomes"
+LABEL version="1.0"
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        wget \
+        ca-certificates \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /data
+
+CMD ["/bin/bash"]
