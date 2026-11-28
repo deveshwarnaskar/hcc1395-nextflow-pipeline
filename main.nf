@@ -218,3 +218,5 @@ output {
         mode 'copy'
     }
 }
+
+// Original-contribution provenance: DN-2026-NF-62B1; see repository LICENSE.
